@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KARA MUSIC</title>
+<style>
+body {
+  margin: 0;
+  background: #10101b;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 25px;
+}
+h1 { color: #a855f7; font-size: 32px; }
+.player {
+  background: #202033;
+  padding: 25px;
+  border-radius: 20px;
+  margin-top: 40px;
+}
+button {
+  background: #9333ea;
+  color: white;
+  border: none;
+  padding: 14px 22px;
+  border-radius: 25px;
+  margin: 8px;
+  font-size: 16px;
+}
+audio { width: 100%; margin-top: 20px; }
+input { margin-top: 20px; max-width: 100%; }
+</style>
+</head>
+<body>
+
+<h1>🎵 KARA MUSIC</h1>
+<p>Your music. Your world.</p>
+
+<div class="player">
+<h2 id="song">Choose your music</h2>
+<input type="file" id="file" accept="audio/*">
+<audio id="audio" controls></audio>
+</div>
+
+<script>
+const file = document.getElementById("file");
+const audio = document.getElementById("audio");
+const song = document.getElementById("song");
+
+file.onchange = function() {
+  const music = file.files[0];
+  if (music) {
+    audio.src = URL.createObjectURL(music);
+    song.textContent = music.name;
+    audio.play();
+  }
+};
+</script>
+
+</body>
+</html>
