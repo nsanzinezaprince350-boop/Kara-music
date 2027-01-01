@@ -6,59 +6,142 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KARA MUSIC</title>
 <style>
-body {
-  margin: 0;
-  background: #10101b;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
-  padding: 25px;
-}
-h1 { color: #a855f7; font-size: 32px; }
-.player {
-  background: #202033;
-  padding: 25px;
-  border-radius: 20px;
-  margin-top: 40px;
-}
-button {
-  background: #9333ea;
-  color: white;
-  border: none;
-  padding: 14px 22px;
-  border-radius: 25px;
-  margin: 8px;
-  font-size: 16px;
-}
-audio { width: 100%; margin-top: 20px; }
-input { margin-top: 20px; max-width: 100%; }
+*{box-sizing:border-box}
+body{margin:0;background:#10101b;color:white;font-family:Arial,sans-serif;padding:22px}
+header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:27px;font-weight:bold;color:#a78bfa}
+.tag{color:#aaa;font-size:13px}
+h2{margin-top:35px}
+.search{width:100%;padding:15px;border:1px solid #383449;border-radius:12px;background:#211f30;color:white;font-size:16px}
+.upload{display:block;background:#8b5cf6;padding:15px;border-radius:12px;text-align:center;margin-top:20px;font-weight:bold;cursor:pointer}
+.upload input{display:none}
+.player{background:linear-gradient(135deg,#5428a5,#211b40);padding:25px;border-radius:20px;margin-top:25px;text-align:center}
+.disc{font-size:65px;margin:12px}
+button{border:0;border-radius:10px;padding:12px;background:#a78bfa;color:#171225;font-weight:bold;cursor:pointer;margin:5px}
+#play{font-size:22px;border-radius:50%;width:55px;height:55px}
+.song{background:#211f30;padding:15px;border-radius:12px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.song button{padding:9px}
+.small{color:#aaa;font-size:12px}
+footer{text-align:center;color:#888;margin:40px 0 15px}
 </style>
 </head>
 <body>
 
-<h1>🎵 KARA MUSIC</h1>
-<p>Your music. Your world.</p>
+<header>
+<div class="logo">♫ KARA MUSIC</div>
+<div class="tag">YOUR MUSIC WORLD</div>
+</header>
+
+<h2>Discover Music 🎧</h2>
+<input class="search" id="search" placeholder="Search your songs...">
+
+<label class="upload">
++ ADD YOUR MUSIC
+<input type="file" id="files" accept="audio/*" multiple>
+</label>
 
 <div class="player">
-<h2 id="song">Choose your music</h2>
-<input type="file" id="file" accept="audio/*">
-<audio id="audio" controls></audio>
+<div class="disc">💿</div>
+<h2 id="title">Welcome to KARA MUSIC</h2>
+<p class="small" id="artist">Choose a song from your library</p>
+<audio id="audio"></audio>
+<button onclick="previous()">⏮</button>
+<button id="play" onclick="toggle()">▶</button>
+<button onclick="next()">⏭</button>
 </div>
 
+<h2>My Music Library 🎵</h2>
+<div id="library">
+<p class="small">Your songs will appear here when you add music.</p>
+</div>
+
+<footer>© 2027 KARA MUSIC · Created by Karabash</footer>
+
 <script>
-const file = document.getElementById("file");
-const audio = document.getElementById("audio");
-const song = document.getElementById("song");
+const audio=document.getElementById('audio');
+const library=document.getElementById('library');
+const title=document.getElementById('title');
+const artist=document.getElementById('artist');
+const play=document.getElementById('play');
+const search=document.getElementById('search');
 
-file.onchange = function() {
-  const music = file.files[0];
-  if (music) {
-    audio.src = URL.createObjectURL(music);
-    song.textContent = music.name;
-    audio.play();
+let songs=[];
+let current=-1;
+let favorites=new Set();
+
+document.getElementById('files').addEventListener('change',e=>{
+ for(const file of e.target.files){
+  if(file.type.startsWith('audio/')){
+   songs.push({name:file.name,url:URL.createObjectURL(file)});
   }
-};
-</script>
+ }
+ render();
+});
 
+function render(){
+ library.innerHTML='';
+ const query=search.value.toLowerCase();
+ songs.forEach((song,i)=>{
+  if(!song.name.toLowerCase().includes(query))return;
+  const item=document.createElement('div');
+  item.className='song';
+  const name=document.createElement('span');
+  name.textContent='🎵 '+song.name;
+  name.style.flex='1';
+  const controls=document.createElement('div');
+  const fav=document.createElement('button');
+  fav.textContent=favorites.has(i)?'❤️':'♡';
+  fav.onclick=()=>{
+   favorites.has(i)?favorites.delete(i):favorites.add(i);
+   render();
+  };
+  const open=document.createElement('button');
+  open.textContent='PLAY';
+  open.onclick=()=>loadSong(i);
+  controls.append(fav,open);
+  item.append(name,controls);
+  library.append(item);
+ });
+ if(!library.children.length){
+  library.textContent='No matching songs. Add music to get started.';
+ }
+}
+
+function loadSong(i){
+ current=i;
+ audio.src=songs[i].url;
+ title.textContent=songs[i].name;
+ artist.textContent='Your music library';
+ audio.play();
+ play.textContent='Ⅱ';
+}
+
+function toggle(){
+ if(current===-1){
+  if(songs.length)loadSong(0);
+  return;
+ }
+ if(audio.paused){
+  audio.play();
+  play.textContent='Ⅱ';
+ }else{
+  audio.pause();
+  play.textContent='▶';
+ }
+}
+
+function next(){
+ if(songs.length)loadSong((current+1)%songs.length);
+}
+
+function previous(){
+ if(songs.length)loadSong((current-1+songs.length)%songs.length);
+}
+
+audio.onended=next;
+audio.onpause=()=>play.textContent='▶';
+audio.onplay=()=>play.textContent='Ⅱ';
+search.addEventListener('input',render);
+</script>
 </body>
 </html>
